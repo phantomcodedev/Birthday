@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Happy Birthday 🎂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; font-family: "Nunito", sans-serif; }
+      .page { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transform: translateY(30px); }
+      .page.transitioning { display: flex; transition: opacity 0.7s ease, transform 0.7s ease; }
+      .page.active { opacity: 1; pointer-events: all; transform: translateY(0); }
+      .page.exit { opacity: 0; transform: translateY(-30px); }
+      #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+      /* 3D canvas behind everything */
+      #threeCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+      #p1 { background: linear-gradient(135deg,#ffb3c6 0%,#ff8fab 40%,#ffccd8 80%,#ffd6e0 100%); }
+      .p1-card { background: rgba(255,255,255,0.82); backdrop-filter: blur(12px); border-radius: 28px; padding: 2.6rem 3rem; text-align: center; z-index: 10; box-shadow: 0 12px 40px rgba(220,80,120,0.18); max-width: 420px; width: 90%; animation: cardPop 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.3s both; }
+      @keyframes cardPop { 0%{transform:scale(0.7);opacity:0} 100%{transform:scale(1);opacity:1} }
+      .p1-title { font-family: "Dancing Script", cursive; font-size: 2.8rem; color: #d4387a; font-weight: 700; line-height: 1.2; margin-bottom: 0.6rem; }
+      .p1-sub { font-size: 0.95rem; color: #b06080; font-weight: 400; margin-bottom: 1.4rem; letter-spacing: 0.5px; }
+      .p1-emojis { font-size: 2.2rem; margin-bottom: 1.6rem; animation: sway 2s ease-in-out infinite; }
+      @keyframes sway { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+      .btn-main { background: linear-gradient(135deg,#e0508a,#c03070); color: #fff; border: none; border-radius: 50px; padding: 12px 36px; font-size: 1rem; font-family: "Nunito",sans-serif; font-weight: 700; cursor: pointer; letter-spacing: 1px; box-shadow: 0 4px 18px rgba(200,50,100,0.35); transition: transform 0.2s,box-shadow 0.2s; }
+      .btn-main:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 8px 28px rgba(200,50,100,0.45); }
+      .btn-main:active { transform: scale(0.97); }
+      #p2 { background: linear-gradient(160deg,#ffd6e8 0%,#ffe8f5 35%,#f5e8ff 65%,#e8f0ff 100%); }
+      .p2-inner { z-index: 10; width: 95%; max-width: 900px; text-align: center; }
+      .p2-title { font-family: "Dancing Script", cursive; font-size: 2.6rem; color: #c03878; font-weight: 700; margin-bottom: 0.4rem; }
+      .p2-sub { font-size: 0.88rem; color: #a06080; margin-bottom: 1.4rem; letter-spacing: 0.5px; max-width: 460px; margin-inline: auto; line-height: 1.6; }
+      .gallery { display: flex; gap: 16px; justify-content: flex-start; align-items: flex-end; flex-wrap: nowrap; overflow-x: auto; padding: 10px 0 18px; width: 595px; margin: 0 auto; box-sizing: border-box; scrollbar-color: #ff8fab #ffe8f0; scrollbar-width: none; }
+      .gallery::-webkit-scrollbar { height: 10px; }
+      .gallery::-webkit-scrollbar-track { background: #ffe8f0; border-radius: 10px; }
+      .gallery::-webkit-scrollbar-thumb { background: #ff8fab; border-radius: 10px; }
+      .gallery::-webkit-scrollbar-thumb:hover { background: #e0508a; }
+      .mem-card { flex: 0 0 auto; width: 180px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(200,80,140,0.18); cursor: pointer; position: relative; transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.3s; transform: rotate(var(--r,0deg)) translateY(var(--ty,0)); }
+      .mem-card:nth-child(1){--r:-3deg;--ty:0px;height:240px}
+      .mem-card:nth-child(2){--r:2deg;--ty:-20px;height:260px}
+      .mem-card:nth-child(3){--r:-2deg;--ty:0px;height:240px}
+      .mem-card:nth-child(4){--r:3deg;--ty:-15px;height:255px}
+      .mem-card:nth-child(5){--r:-2deg;--ty:10px;height:230px}
+      .mem-card:nth-child(6){--r:2deg;--ty:-10px;height:250px}
+      .mem-card:nth-child(7){--r:-3deg;--ty:5px;height:235px}
+      .mem-card:nth-child(8){--r:2deg;--ty:-18px;height:258px}
+      .mem-card:nth-child(9){--r:-1deg;--ty:0px;height:240px}
+      .mem-card:nth-child(10){--r:3deg;--ty:-12px;height:252px}
+      .mem-card:nth-child(11){--r:-2deg;--ty:8px;height:232px}
+      .mem-card:nth-child(12){--r:2deg;--ty:-8px;height:248px}
+      .mem-card:hover { transform: rotate(0deg) translateY(-16px) scale(1.06); box-shadow: 0 18px 40px rgba(200,80,140,0.32); z-index: 5; }
+      .mem-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .mem-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; font-size: 2.2rem; background: linear-gradient(135deg,#ffd6e8,#f5e0ff); }
+      .mem-upload-label { font-size: 0.7rem; color: #c06090; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+      .mem-overlay { position: absolute; inset: 0; background: rgba(220,60,120,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; padding: 12px; }
+      .mem-card:hover .mem-overlay { opacity: 1; }
+      .mem-overlay-text { font-family: "Dancing Script", cursive; font-size: 1.1rem; color: #fff; text-align: center; font-weight: 700; line-height: 1.4; }
+      .mem-caption { padding: 10px 12px; font-size: 0.75rem; color: #c05080; font-weight: 600; text-align: center; background: #fff; }
+      .p2-btn-row { display: flex; gap: 14px; justify-content: space-between; margin-top: 1rem; flex-wrap: wrap; }
+      .btn-sec { background: linear-gradient(135deg,#e8a0c0,#d070a0); color: #fff; border: none; border-radius: 50px; padding: 10px 22px; font-size: 0.82rem; font-family: "Nunito",sans-serif; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(200,80,140,0.25); transition: all 0.2s; }
+      .btn-sec:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(200,80,140,0.35); }
+      .btn-next-surprise { background: linear-gradient(135deg,#FF5B9E,#E85C8C); color: #fff; border: none; border-radius: 50px; padding: 14px 32px; font-size: 0.95rem; font-family: "Nunito",sans-serif; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(255,91,158,0.35); transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+      .btn-next-surprise:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,91,158,0.45); }
+      .btn-next-surprise:active { transform: scale(0.97); }
+      input[type="file"] { display: none; }
+      #p3 { background: linear-gradient(160deg,#fff0f8 0%,#ffe8f0 40%,#f8f0ff 80%,#e8f4ff 100%); }
+      .p3-inner { z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .p3-title { font-family: "Dancing Script", cursive; font-size: 2rem; color: #c03878; font-weight: 700; margin-bottom: 0.3rem; }
+      .p3-hint { font-size: 0.78rem; color: #b080a0; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 1.2rem; }
+      .cake-scene { position: relative; width: 340px; height: 280px; margin: 0 auto; }
+      .cake-scene svg { width: 100%; height: 100%; }
+      .flame-group { cursor: pointer; transition: opacity 0.3s; }
+      .flame-anim ellipse.inner-flame { animation: flicker 0.35s ease-in-out infinite alternate; transform-origin: center bottom; }
+      @keyframes flicker { 0%{transform:scaleX(1) scaleY(1)} 100%{transform:scaleX(0.8) scaleY(1.15)} }
+      .flame-group.blown .flame-anim { display: none; }
+      .flame-group.blown .smoke-trail { display: block; }
+      .smoke-trail { display: none; }
+      .popper { position: absolute; pointer-events: none; font-size: 1.6rem; opacity: 0; animation: pop 1.2s ease-out forwards; }
+      @keyframes pop { 0%{opacity:1;transform:translate(0,0) scale(0.5)} 70%{opacity:0.9} 100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.2)} }
+      .wish-card { background: rgba(255,255,255,0.88); border: 1.5px solid #f4c0d8; border-radius: 20px; padding: 1.2rem 2rem; margin-top: 1rem; box-shadow: 0 6px 24px rgba(200,80,140,0.15); max-width: 360px; width: 90%; display: none; }
+      .wish-title { font-family: "Dancing Script", cursive; font-size: 1.5rem; color: #c03878; font-weight: 700; margin-bottom: 0.3rem; }
+      .wish-sub { font-size: 0.82rem; color: #b090a0; line-height: 1.6; }
+      .blow-progress { display: none; gap: 8px; justify-content: center; margin-top: 0.8rem; }
+      .bp-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #f4c0d8; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all 0.3s; }
+      .bp-dot.done { background: #ffb8d0; border-color: #e07098; }
+      .all-blown-msg { display: none; font-family: "Dancing Script", cursive; font-size: 1.3rem; color: #c03878; font-weight: 700; margin-top: 0.6rem; animation: fadeIn 0.6s ease; }
+      @keyframes fadeIn { 0%{opacity:0;transform:scale(0.8)} 100%{opacity:1;transform:scale(1)} }
+      .btn-back { margin-top: 0.8rem; background: rgba(255,255,255,0.7); border: 1.5px solid #f0c0d8; border-radius: 50px; padding: 8px 20px; font-size: 0.8rem; color: #c06090; font-family: "Nunito",sans-serif; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+      .btn-back:hover { background: #fce8f3; }
+      .nav-dots { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 10px; }
+      .nd { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.5); border: 2px solid rgba(200,80,140,0.4); cursor: pointer; transition: all 0.3s; }
+      .nd.on { background: #e0508a; border-color: #e0508a; transform: scale(1.3); }
+      .float-el { position: absolute; pointer-events: none; font-size: 1.4rem; animation: floatDrift 5s ease-in-out infinite; }
+      @keyframes floatDrift { 0%,100%{transform:translateY(0) rotate(0deg)} 33%{transform:translateY(-15px) rotate(10deg)} 66%{transform:translateY(-8px) rotate(-8deg)} }
+      @media(max-width:768px){.p1-card{padding:2rem}.p1-title{font-size:2.2rem}.gallery{width:90%;max-width:100%}.mem-card{width:150px}.cake-scene{width:280px;height:230px}}
+      @media(max-width:480px){.p1-card{padding:1.5rem;max-width:95%}.p1-title{font-size:1.8rem}.gallery{width:95%}.mem-card{width:130px}.cake-scene{width:240px;height:200px}}
+    </style>
+  </head>
+  <body>
+    <canvas id="confettiCanvas"></canvas>
+    <!-- 3D Three.js canvas -->
+    <canvas id="threeCanvas"></canvas>
+
+    <div class="nav-dots">
+      <div class="nd on" onclick="goTo(0)"></div>
+      <div class="nd" onclick="goTo(1)"></div>
+      <div class="nd" onclick="goTo(2)"></div>
+    </div>
+
+    <!-- PAGE 1 -->
+    <div class="page active" id="p1">
+      <div class="float-el" style="top:8%;left:6%;animation-delay:0s;font-size:2.4rem">🎈</div>
+      <div class="float-el" style="top:12%;right:8%;animation-delay:1s;font-size:2rem">🎀</div>
+      <div class="float-el" style="bottom:15%;left:10%;animation-delay:2s;font-size:2rem">🌸</div>
+      <div class="float-el" style="bottom:12%;right:6%;animation-delay:0.5s;font-size:2.4rem">🎊</div>
+      <div class="float-el" style="top:30%;left:2%;animation-delay:1.5s;font-size:1.6rem">💕</div>
+      <div class="float-el" style="top:25%;right:3%;animation-delay:2.5s;font-size:1.6rem">✨</div>
+      <div class="float-el" style="bottom:30%;left:4%;animation-delay:3s;font-size:1.8rem">🎁</div>
+      <div class="float-el" style="top:55%;right:4%;animation-delay:0.8s;font-size:1.4rem">🌷</div>
+      <div class="p1-card">
+        <div class="p1-emojis">🎉 🎂</div>
+        <div class="p1-title">Happy Birthday,<br/>My Gurl!</div>
+        <div class="p1-sub">Today is all about you — the most special person in my world ✨</div>
+        <button class="btn-main" onclick="goTo(1)">Let's Go! ✨</button>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="p2">
+      <div class="float-el" style="top:6%;left:4%;animation-delay:0.3s;font-size:1.8rem">⭐</div>
+      <div class="float-el" style="top:8%;right:6%;animation-delay:1.2s;font-size:1.4rem">💫</div>
+      <div class="float-el" style="bottom:8%;left:6%;animation-delay:0.7s;font-size:1.6rem">🌸</div>
+      <div class="float-el" style="bottom:10%;right:4%;animation-delay:2s;font-size:1.6rem">💕</div>
+      <div class="p2-inner">
+        <div class="p2-title">Our Memory Lane 💕</div>
+        <div class="p2-sub">A journey through the most beautiful moments we've shared together. Hover over each photo to feel the magic.</div>
+        <input type="file" id="up0" accept="image/*" onchange="loadImg(this,0)"/>
+        <input type="file" id="up1" accept="image/*" onchange="loadImg(this,1)"/>
+        <input type="file" id="up2" accept="image/*" onchange="loadImg(this,2)"/>
+        <input type="file" id="up3" accept="image/*" onchange="loadImg(this,3)"/>
+        <input type="file" id="up4" accept="image/*" onchange="loadImg(this,4)"/>
+        <input type="file" id="up5" accept="image/*" onchange="loadImg(this,5)"/>
+        <input type="file" id="up6" accept="image/*" onchange="loadImg(this,6)"/>
+        <input type="file" id="up7" accept="image/*" onchange="loadImg(this,7)"/>
+        <input type="file" id="up8" accept="image/*" onchange="loadImg(this,8)"/>
+        <input type="file" id="up9" accept="image/*" onchange="loadImg(this,9)"/>
+        <input type="file" id="up10" accept="image/*" onchange="loadImg(this,10)"/>
+        <input type="file" id="up11" accept="image/*" onchange="loadImg(this,11)"/>
+        <div class="gallery" id="gallery">
+          <div class="mem-card" onclick="cycleCaption(0)"><div class="mem-placeholder" id="ph0"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img0" src="images/anime.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov0">Our first moment together 💕</div></div><div class="mem-caption" id="cap0">Memory 1 ✨</div></div>
+          <div class="mem-card" onclick="cycleCaption(1)"><div class="mem-placeholder" id="ph1"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img1" src="images/anime1.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov1">Under the stars with you 🌙</div></div><div class="mem-caption" id="cap1">Memory 2 🌟</div></div>
+          <div class="mem-card" onclick="cycleCaption(2)"><div class="mem-placeholder" id="ph2"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img2" src="images/anime2.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov2">Every moment with you is magic ✨</div></div><div class="mem-caption" id="cap2">Memory 3 💖</div></div>
+          <div class="mem-card" onclick="cycleCaption(3)"><div class="mem-placeholder" id="ph3"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img3" src="images/anime3.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov3">Forever & always, yours 💝</div></div><div class="mem-caption" id="cap3">Memory 4 🌹</div></div>
+          <div class="mem-card" onclick="cycleCaption(4)"><div class="mem-placeholder" id="ph4"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img4" src="images/anime4.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov4">Beautiful times together 💫</div></div><div class="mem-caption" id="cap4">Memory 5 💕</div></div>
+          <div class="mem-card" onclick="cycleCaption(5)"><div class="mem-placeholder" id="ph5"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img5" src="images/anime5.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov5">Cherished moments ✨</div></div><div class="mem-caption" id="cap5">Memory 6 🌸</div></div>
+          <div class="mem-card" onclick="cycleCaption(6)"><div class="mem-placeholder" id="ph6"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img6" src="images/anime6.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov6">Your smile lights my world 😊</div></div><div class="mem-caption" id="cap6">Memory 7 💖</div></div>
+          <div class="mem-card" onclick="cycleCaption(7)"><div class="mem-placeholder" id="ph7"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img7" src="images/anime7.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov7">Unforgettable adventures 🎉</div></div><div class="mem-caption" id="cap7">Memory 8 🎊</div></div>
+          <div class="mem-card" onclick="cycleCaption(8)"><div class="mem-placeholder" id="ph8"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img8" src="images/anime8.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov8">You are my favorite 💝</div></div><div class="mem-caption" id="cap8">Memory 9 🌹</div></div>
+          <div class="mem-card" onclick="cycleCaption(9)"><div class="mem-placeholder" id="ph9"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img9" src="images/anime9.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov9">Every day with you is special ⭐</div></div><div class="mem-caption" id="cap9">Memory 10 ✨</div></div>
+          <div class="mem-card" onclick="cycleCaption(10)"><div class="mem-placeholder" id="ph10"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img10" src="images/anime11.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov10">Love grows with every memory 💕</div></div><div class="mem-caption" id="cap10">Memory 11 💫</div></div>
+          <div class="mem-card" onclick="cycleCaption(11)"><div class="mem-placeholder" id="ph11"><span>📷</span><span class="mem-upload-label">Upload Photo</span></div><img class="mem-img" id="img11" src="images/anime1.jpeg" alt=""/><div class="mem-overlay"><div class="mem-overlay-text" id="ov11">Forever grateful for you 🌟</div></div><div class="mem-caption" id="cap11">Memory 12 🎁</div></div>
+        </div>
+        <div class="p2-btn-row">
+          <button class="btn-sec" onclick="goTo(0)">← Back to Welcome</button>
+          <button class="btn-next-surprise" onclick="goTo(2)">✨ Next Surprise 🎂</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page" id="p3">
+      <div class="float-el" style="top:6%;left:5%;animation-delay:0s;font-size:1.6rem">🎊</div>
+      <div class="float-el" style="top:8%;right:5%;animation-delay:1s;font-size:1.6rem">🎁</div>
+      <div class="float-el" style="bottom:8%;left:5%;animation-delay:2s;font-size:1.4rem">✨</div>
+      <div class="float-el" style="bottom:10%;right:5%;animation-delay:0.5s;font-size:1.4rem">💕</div>
+      <div class="p3-inner">
+        <div class="p3-title">🎂 Make a Wish!</div>
+        <div class="p3-hint">Hover over each candle to blow it out</div>
+        <div class="cake-scene" id="cakeScene">
+          <svg viewBox="0 0 340 280" xmlns="http://www.w3.org/2000/svg">
+            <rect x="40" y="190" width="260" height="70" rx="10" fill="#f9c87a" stroke="#e0a040" stroke-width="1.5"/>
+            <rect x="40" y="190" width="260" height="18" rx="8" fill="#ffd898" stroke="#e0a040" stroke-width="0.5"/>
+            <circle cx="75" cy="238" r="9" fill="#ff8fab" stroke="#e05a7a" stroke-width="1"/>
+            <circle cx="105" cy="248" r="7" fill="#b5a0f0" stroke="#8060d0" stroke-width="1"/>
+            <circle cx="135" cy="238" r="9" fill="#80d4f0" stroke="#4090c0" stroke-width="1"/>
+            <circle cx="165" cy="248" r="7" fill="#ff8fab" stroke="#e05a7a" stroke-width="1"/>
+            <circle cx="195" cy="238" r="9" fill="#a0e4a0" stroke="#60a060" stroke-width="1"/>
+            <circle cx="225" cy="248" r="7" fill="#ffd080" stroke="#d09030" stroke-width="1"/>
+            <circle cx="255" cy="238" r="9" fill="#b5a0f0" stroke="#8060d0" stroke-width="1"/>
+            <rect x="70" y="130" width="200" height="65" rx="10" fill="#ffa0c8" stroke="#e07098" stroke-width="1.5"/>
+            <rect x="70" y="130" width="200" height="16" rx="8" fill="#ffbcd8" stroke="#e07098" stroke-width="0.5"/>
+            <path d="M70 146 Q90 138 110 146 Q130 154 150 146 Q170 138 190 146 Q210 154 230 146 Q250 138 270 146" fill="none" stroke="#fff" stroke-width="2" opacity="0.6"/>
+            <text x="145" y="175" text-anchor="middle" font-size="22" fill="#fff" opacity="0.85">💕</text>
+            <rect x="105" y="80" width="130" height="55" rx="10" fill="#d4a0f8" stroke="#a060d8" stroke-width="1.5"/>
+            <rect x="105" y="80" width="130" height="16" rx="8" fill="#e0b8ff" stroke="#a060d8" stroke-width="0.5"/>
+            <g class="flame-group" id="c0" onmouseenter="blowCandle(0)">
+              <rect x="118" y="52" width="10" height="30" rx="3" fill="#fff5c0" stroke="#e0c060" stroke-width="1.2"/>
+              <g class="flame-anim"><ellipse cx="123" cy="48" rx="5" ry="7" fill="#ffaa22" stroke="#ff7700" stroke-width="1"/><ellipse class="inner-flame" cx="123" cy="50" rx="3" ry="4" fill="#ffe055"/></g>
+              <g class="smoke-trail"><circle cx="123" cy="45" r="2" fill="#ccc" opacity="0.5"><animate attributeName="cy" values="45;30" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0" dur="1.5s" repeatCount="indefinite"/></circle></g>
+            </g>
+            <g class="flame-group" id="c1" onmouseenter="blowCandle(1)">
+              <rect x="140" y="48" width="10" height="34" rx="3" fill="#ffc0d0" stroke="#e09090" stroke-width="1.2"/>
+              <g class="flame-anim"><ellipse cx="145" cy="44" rx="5" ry="7" fill="#ffaa22" stroke="#ff7700" stroke-width="1"/><ellipse class="inner-flame" cx="145" cy="46" rx="3" ry="4" fill="#ffe055"/></g>
+              <g class="smoke-trail"><circle cx="145" cy="41" r="2" fill="#ccc" opacity="0.5"><animate attributeName="cy" values="41;26" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0" dur="1.5s" repeatCount="indefinite"/></circle></g>
+            </g>
+            <g class="flame-group" id="c2" onmouseenter="blowCandle(2)">
+              <rect x="162" y="42" width="12" height="40" rx="3" fill="#b5a0f0" stroke="#8060d0" stroke-width="1.2"/>
+              <g class="flame-anim"><ellipse cx="168" cy="37" rx="6" ry="8" fill="#ffaa22" stroke="#ff7700" stroke-width="1"/><ellipse class="inner-flame" cx="168" cy="40" rx="3.5" ry="5" fill="#ffe055"/></g>
+              <g class="smoke-trail"><circle cx="168" cy="34" r="2.5" fill="#bbb" opacity="0.5"><animate attributeName="cy" values="34;18" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0" dur="1.4s" repeatCount="indefinite"/></circle></g>
+            </g>
+            <g class="flame-group" id="c3" onmouseenter="blowCandle(3)">
+              <rect x="188" y="48" width="10" height="34" rx="3" fill="#80d4f0" stroke="#4090c0" stroke-width="1.2"/>
+              <g class="flame-anim"><ellipse cx="193" cy="44" rx="5" ry="7" fill="#ffaa22" stroke="#ff7700" stroke-width="1"/><ellipse class="inner-flame" cx="193" cy="46" rx="3" ry="4" fill="#ffe055"/></g>
+              <g class="smoke-trail"><circle cx="193" cy="41" r="2" fill="#ccc" opacity="0.5"><animate attributeName="cy" values="41;26" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0" dur="1.6s" repeatCount="indefinite"/></circle></g>
+            </g>
+            <g class="flame-group" id="c4" onmouseenter="blowCandle(4)">
+              <rect x="210" y="52" width="10" height="30" rx="3" fill="#ffa0c8" stroke="#e07098" stroke-width="1.2"/>
+              <g class="flame-anim"><ellipse cx="215" cy="48" rx="5" ry="7" fill="#ffaa22" stroke="#ff7700" stroke-width="1"/><ellipse class="inner-flame" cx="215" cy="50" rx="3" ry="4" fill="#ffe055"/></g>
+              <g class="smoke-trail"><circle cx="215" cy="45" r="2" fill="#ccc" opacity="0.5"><animate attributeName="cy" values="45;30" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0" dur="1.5s" repeatCount="indefinite"/></circle></g>
+            </g>
+            <ellipse cx="170" cy="262" rx="140" ry="10" fill="#f0e8d8" stroke="#d0c0a0" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="wish-card">
+          <div class="wish-title">🎊 Happy Birthday! 🎊</div>
+          <div class="wish-sub">Hover each candle to blow it out and make your wish come true! 🙏✨</div>
+          <div class="blow-progress" id="blowProgress">
+            <div class="bp-dot" id="bd0">🕯️</div>
+            <div class="bp-dot" id="bd1">🕯️</div>
+            <div class="bp-dot" id="bd2">🕯️</div>
+            <div class="bp-dot" id="bd3">🕯️</div>
+            <div class="bp-dot" id="bd4">🕯️</div>
+          </div>
+          <div class="all-blown-msg" id="allBlownMsg">Your wish is on its way! 💫❤️</div>
+        </div>
+        <button class="btn-back" onclick="goTo(1)">← Back to Memory Lane</button>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      // ── PAGE NAV ──
+      let curPage = 0;
+      const pages = document.querySelectorAll(".page");
+      const dots = document.querySelectorAll(".nd");
+      function goTo(n) {
+        if (n === curPage) return;
+        const oldPage = pages[curPage];
+        const newPage = pages[n];
+        oldPage.classList.add("exit");
+        newPage.style.display = "flex";
+        newPage.classList.add("transitioning");
+        requestAnimationFrame(() => { newPage.classList.add("active"); });
+        setTimeout(() => {
+          oldPage.classList.remove("active","exit","transitioning");
+          oldPage.style.display = "none";
+          dots[curPage].classList.remove("on");
+          curPage = n;
+          dots[curPage].classList.add("on");
+          if (n === 0) launchConfetti(60, false);
+          if (n === 2) resetCandles();
+        }, 700);
+      }
+
+      // ── CONFETTI ──
+      const canvas2d = document.getElementById("confettiCanvas");
+      const ctx2d = canvas2d.getContext("2d");
+      let particles = [];
+      let animId = null;
+      function resizeCanvas2d() { canvas2d.width = window.innerWidth; canvas2d.height = window.innerHeight; }
+      resizeCanvas2d();
+      window.addEventListener("resize", resizeCanvas2d);
+      const COLORS = ["#ff8fab","#b5a0f0","#ffd080","#80d4f0","#f0a080","#a0e4a0","#ffccd8","#f4c0ff"];
+      function launchConfetti(n) {
+        for (let i = 0; i < n; i++) {
+          particles.push({ x: Math.random()*canvas2d.width, y: -10, vx:(Math.random()-0.5)*4, vy:Math.random()*4+2, r:Math.random()*7+3, color:COLORS[Math.floor(Math.random()*COLORS.length)], rot:Math.random()*360, rspeed:(Math.random()-0.5)*6, shape:Math.random()>0.5?"rect":"circle", life:1 });
+        }
+        if (!animId) animateConfetti();
+      }
+      function animateConfetti() {
+        ctx2d.clearRect(0,0,canvas2d.width,canvas2d.height);
+        particles = particles.filter(p => p.y < canvas2d.height+20 && p.life > 0.01);
+        particles.forEach(p => {
+          p.x+=p.vx; p.y+=p.vy; p.vy+=0.06; p.rot+=p.rspeed; p.life-=0.004;
+          ctx2d.save(); ctx2d.globalAlpha=p.life; ctx2d.fillStyle=p.color;
+          ctx2d.translate(p.x,p.y); ctx2d.rotate(p.rot*Math.PI/180);
+          if(p.shape==="rect") ctx2d.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);
+          else { ctx2d.beginPath(); ctx2d.arc(0,0,p.r/2,0,Math.PI*2); ctx2d.fill(); }
+          ctx2d.restore();
+        });
+        if (particles.length > 0) animId = requestAnimationFrame(animateConfetti);
+        else { animId = null; ctx2d.clearRect(0,0,canvas2d.width,canvas2d.height); }
+      }
+
+      // ── THREE.JS 3D LOVE EFFECTS ──
+      const threeCanvas = document.getElementById("threeCanvas");
+      const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 200);
+      camera.position.set(0, 0, 30);
+
+      // Heart shape function
+      function createHeartShape(size) {
+        const shape = new THREE.Shape();
+        const s = size;
+        shape.moveTo(0, s * 0.25);
+        shape.bezierCurveTo(0, s * 0.5,  -s * 0.5, s * 0.75,  -s * 0.5, s * 0.5);
+        shape.bezierCurveTo(-s * 0.5, s * 0.15,  -s * 0.1, -s * 0.1,  0, -s * 0.5);
+        shape.bezierCurveTo(s * 0.1, -s * 0.1,  s * 0.5, s * 0.15,  s * 0.5, s * 0.5);
+        shape.bezierCurveTo(s * 0.5, s * 0.75,  0, s * 0.5,  0, s * 0.25);
+        return shape;
+      }
+
+      // Create 3D extruded hearts
+      const heartColors = [0xff6b9d, 0xff8fab, 0xffa0c8, 0xff4d6d, 0xc9184a, 0xff85a1, 0xffb3c6, 0xe05480];
+      const hearts = [];
+
+      for (let i = 0; i < 40; i++) {
+        const size = Math.random() * 1.2 + 0.3;
+        const shape = createHeartShape(size);
+        const extrudeSettings = { depth: size * 0.4, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: size * 0.08, bevelThickness: size * 0.08 };
+        const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+        const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+        const material = new THREE.MeshPhongMaterial({
+          color: color,
+          shininess: 80,
+          transparent: true,
+          opacity: Math.random() * 0.5 + 0.3,
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        geometry.computeBoundingBox();
+        const bbox = geometry.boundingBox;
+        mesh.position.x = (bbox.max.x - bbox.min.x) / -2;
+        mesh.position.y = (bbox.max.y - bbox.min.y) / -2;
+
+        const group = new THREE.Group();
+        group.add(mesh);
+        group.position.set(
+          (Math.random() - 0.5) * 70,
+          (Math.random() - 0.5) * 50,
+          (Math.random() - 0.5) * 30
+        );
+        group.rotation.set(
+          Math.random() * Math.PI * 2,
+          Math.random() * Math.PI * 2,
+          Math.random() * Math.PI * 2
+        );
+        // Store animation params
+        group.userData = {
+          speedX: (Math.random() - 0.5) * 0.004,
+          speedY: (Math.random() - 0.5) * 0.004,
+          speedZ: (Math.random() - 0.5) * 0.003,
+          floatSpeed: Math.random() * 0.003 + 0.001,
+          floatAmp: Math.random() * 2 + 0.5,
+          floatOffset: Math.random() * Math.PI * 2,
+          driftX: (Math.random() - 0.5) * 0.02,
+          driftY: Math.random() * 0.015 + 0.005,
+          originX: group.position.x,
+          originY: group.position.y,
+          originZ: group.position.z,
+          t: Math.random() * 100
+        };
+        scene.add(group);
+        hearts.push(group);
+      }
+
+      // Particle sparkles (small glowing dots)
+      const sparkleCount = 120;
+      const sparkleGeo = new THREE.BufferGeometry();
+      const sparklePos = new Float32Array(sparkleCount * 3);
+      const sparkleSpeeds = [];
+      for (let i = 0; i < sparkleCount; i++) {
+        sparklePos[i*3]   = (Math.random() - 0.5) * 80;
+        sparklePos[i*3+1] = (Math.random() - 0.5) * 60;
+        sparklePos[i*3+2] = (Math.random() - 0.5) * 40;
+        sparkleSpeeds.push({ vx: (Math.random()-0.5)*0.02, vy: Math.random()*0.015+0.003, vz: (Math.random()-0.5)*0.01, t: Math.random()*100 });
+      }
+      sparkleGeo.setAttribute("position", new THREE.BufferAttribute(sparklePos, 3));
+      const sparkleMat = new THREE.PointsMaterial({
+        color: 0xffb3d9,
+        size: 0.35,
+        transparent: true,
+        opacity: 0.75,
+        sizeAttenuation: true
+      });
+      const sparkles = new THREE.Points(sparkleGeo, sparkleMat);
+      scene.add(sparkles);
+
+      // Soft floating rings (love rings)
+      const rings = [];
+      for (let i = 0; i < 8; i++) {
+        const geo = new THREE.TorusGeometry(Math.random()*1.5+0.5, 0.06, 8, 32);
+        const mat = new THREE.MeshPhongMaterial({
+          color: heartColors[Math.floor(Math.random()*heartColors.length)],
+          transparent: true,
+          opacity: Math.random()*0.3+0.1,
+          shininess: 100
+        });
+        const ring = new THREE.Mesh(geo, mat);
+        ring.position.set((Math.random()-0.5)*60, (Math.random()-0.5)*40, (Math.random()-0.5)*20);
+        ring.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+        ring.userData = { rx: (Math.random()-0.5)*0.006, ry: (Math.random()-0.5)*0.006, vy: Math.random()*0.012+0.003, t: Math.random()*100 };
+        scene.add(ring);
+        rings.push(ring);
+      }
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0xffd6e8, 0.8);
+      scene.add(ambientLight);
+      const pointLight1 = new THREE.PointLight(0xff8fab, 1.5, 100);
+      pointLight1.position.set(10, 10, 20);
+      scene.add(pointLight1);
+      const pointLight2 = new THREE.PointLight(0xb5a0f0, 1.0, 100);
+      pointLight2.position.set(-10, -10, 15);
+      scene.add(pointLight2);
+      const pointLight3 = new THREE.PointLight(0xffd080, 0.8, 80);
+      pointLight3.position.set(0, 15, 10);
+      scene.add(pointLight3);
+
+      // Resize handler
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Animation loop
+      let clock = 0;
+      function animate3D() {
+        requestAnimationFrame(animate3D);
+        clock += 0.01;
+
+        // Animate hearts
+        hearts.forEach(h => {
+          const d = h.userData;
+          d.t += 0.01;
+          h.rotation.x += d.speedX;
+          h.rotation.y += d.speedY;
+          h.rotation.z += d.speedZ;
+          // Gentle drift upward + wavy float
+          h.position.y += d.driftY * 0.3;
+          h.position.x += Math.sin(d.t * d.floatSpeed * 10) * 0.01;
+          h.position.z += Math.cos(d.t * d.floatSpeed * 8) * 0.008;
+          // Reset when floated too high
+          if (h.position.y > 35) {
+            h.position.y = -35;
+            h.position.x = (Math.random()-0.5)*70;
+            h.position.z = (Math.random()-0.5)*30;
+          }
+        });
+
+        // Animate sparkles
+        const pos = sparkleGeo.attributes.position.array;
+        for (let i = 0; i < sparkleCount; i++) {
+          sparkleSpeeds[i].t += 0.01;
+          pos[i*3]   += sparkleSpeeds[i].vx + Math.sin(sparkleSpeeds[i].t)*0.005;
+          pos[i*3+1] += sparkleSpeeds[i].vy;
+          pos[i*3+2] += sparkleSpeeds[i].vz;
+          if (pos[i*3+1] > 35) {
+            pos[i*3+1] = -35;
+            pos[i*3]   = (Math.random()-0.5)*80;
+            pos[i*3+2] = (Math.random()-0.5)*40;
+          }
+        }
+        sparkleGeo.attributes.position.needsUpdate = true;
+        // Pulse sparkle opacity
+        sparkleMat.opacity = 0.5 + Math.sin(clock*2)*0.25;
+
+        // Animate rings
+        rings.forEach(r => {
+          r.rotation.x += r.userData.rx;
+          r.rotation.y += r.userData.ry;
+          r.position.y += r.userData.vy * 0.2;
+          if (r.position.y > 30) r.position.y = -30;
+        });
+
+        // Slowly rotate camera around scene for depth illusion
+        camera.position.x = Math.sin(clock * 0.05) * 2;
+        camera.position.y = Math.cos(clock * 0.04) * 1.5;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+      }
+      animate3D();
+
+      // Init first page
+      pages[0].style.display = "flex";
+      pages[0].classList.add("transitioning","active");
+      launchConfetti(80);
+
+      // ── GALLERY ──
+      const captions = [
+        ["Memory 1 ✨","Cherished Moment 💕","Beautiful Day 🌟"],
+        ["Memory 2 🌟","Starlight 🌙","Magic Hour ✨"],
+        ["Memory 3 💖","Our Time 💕","Forever 🌹"],
+        ["Memory 4 🌹","My Heart 💝","Always 💖"],
+        ["Memory 5 💕","Smile 😊","Joy 🎉"],
+        ["Memory 6 🌸","Bliss ✨","Happiness 💫"],
+        ["Memory 7 💖","Adventure 🎊","Laughter 🌟"],
+        ["Memory 8 🎊","Together 💝","Forever Yours 🌹"],
+        ["Memory 9 🌹","Favorite 💝","Special ⭐"],
+        ["Memory 10 ✨","Daily 🌟","Every Moment 💕"],
+        ["Memory 11 💫","Growth 🌱","Love 💖"],
+        ["Memory 12 🎁","Grateful 🙏","Forever 🌟"],
+      ];
+      let capIdx = [0,0,0,0,0,0,0,0,0,0,0,0];
+      function loadImg(input, idx) {
+        const f = input.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = (e) => {
+          document.getElementById("ph"+idx).style.display="none";
+          const img = document.getElementById("img"+idx);
+          img.src=e.target.result; img.style.display="block";
+        };
+        r.readAsDataURL(f);
+      }
+      function cycleCaption(idx) {
+        capIdx[idx] = (capIdx[idx]+1) % captions[idx].length;
+        document.getElementById("cap"+idx).textContent = captions[idx][capIdx[idx]];
+      }
+
+      // ── CANDLES ──
+      let blownCount = 0;
+      function resetCandles() {
+        blownCount = 0;
+        document.getElementById("allBlownMsg").style.display="none";
+        document.querySelector(".wish-card").style.display="none";
+        for (let i=0;i<5;i++) {
+          document.getElementById("c"+i).classList.remove("blown");
+          document.getElementById("bd"+i).classList.remove("done");
+          document.getElementById("bd"+i).textContent="🕯️";
+        }
+      }
+      function blowCandle(idx) {
+        const c = document.getElementById("c"+idx);
+        if (c.classList.contains("blown")) return;
+        c.classList.add("blown");
+        document.getElementById("bd"+idx).classList.add("done");
+        document.getElementById("bd"+idx).textContent="💨";
+        blownCount++;
+        spawnPoppers(idx);
+        if (blownCount===5) {
+          setTimeout(() => {
+            document.querySelector(".wish-card").style.display="block";
+            document.getElementById("allBlownMsg").style.display="block";
+            launchConfetti(120);
+          }, 400);
+        }
+      }
+      function spawnPoppers(candleIdx) {
+        const scene2d = document.getElementById("cakeScene");
+        const candleXs = [118,140,162,188,210];
+        const symbols = ["🎊","✨","💕","🌸","⭐","🎉","💫","🌟"];
+        const dirs = [[-1,-1],[1,-1],[0,-1.3],[-1.2,-0.8],[1.2,-0.8],[-0.5,-1.4],[0.5,-1.4]];
+        dirs.forEach(([dx,dy],i) => {
+          const el = document.createElement("div");
+          el.className="popper"; el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+          const bx = scene2d.getBoundingClientRect().left + candleXs[candleIdx]*(scene2d.offsetWidth/340);
+          const by = scene2d.getBoundingClientRect().top + 50;
+          el.style.cssText=`left:${bx}px;top:${by}px;--tx:${dx*80}px;--ty:${dy*80}px;animation-delay:${i*0.06}s`;
+          document.body.appendChild(el);
+          setTimeout(()=>el.remove(),1400);
+        });
+      }
+
+      // Init images
+      function initImages() {
+        for (let i=0;i<12;i++) {
+          const img=document.getElementById("img"+i);
+          const ph=document.getElementById("ph"+i);
+          if(img&&img.src&&img.src!==""){
+            if(img.complete){ph.style.display="none";img.style.display="block";}
+            else{img.onload=()=>{ph.style.display="none";img.style.display="block";};}
+          }
+        }
+      }
+      document.addEventListener("DOMContentLoaded",initImages);
+      setTimeout(initImages,100);
+    </script>
+  </body>
+</html>
